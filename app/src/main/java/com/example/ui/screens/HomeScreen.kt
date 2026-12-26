@@ -238,7 +238,7 @@ fun HomeScreen(
                                 .height(10.dp)
                                 .clip(RoundedCornerShape(999.dp)),
                             color = tokens.accent,
-                            trackColor = if (tokens.isDark) androidx.compose.ui.graphics.Color(0xFFD1DAE6) else tokens.slot
+                            trackColor = tokens.heroTrackBg
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -556,7 +556,7 @@ private fun StorageBreakdownSlot(
     modifier: Modifier = Modifier
 ) {
     val tokens = kronoTokens
-    val bgColor = if (onHero && tokens.isDark) androidx.compose.ui.graphics.Color(0xFFDCE4EF) else tokens.slot
+    val bgColor = if (onHero) tokens.heroSlotBg else tokens.slot
     val valColor = if (onHero) tokens.heroTextPrimary else tokens.textPrimary
     val lblColor = if (onHero) tokens.heroTextMuted else tokens.textMuted
     Column(

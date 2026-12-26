@@ -2,8 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,8 +37,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,26 +114,36 @@ fun KronoPrismDock(
                         .fillMaxHeight()
                 ) {
                     val slotWidth = maxWidth / dockItems.size
-                    val targetOffsetX = if (selectedIndex >= 0) slotWidth * selectedIndex else 0.dp
+                    var lastDockIndex by remember { mutableIntStateOf(selectedIndex) }
+                    val animatedIndex = remember { Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
 
-                    val animatedOffsetX by animateDpAsState(
-                        targetValue = targetOffsetX,
-                        animationSpec = if (allowHeavyAnimations) {
-                            spring(
-                                dampingRatio = 0.85f,
-                                stiffness = 320f
-                            )
-                        } else {
-                            tween(durationMillis = 120)
-                        },
-                        label = "dock_gliding_pill_offset"
-                    )
+                    LaunchedEffect(selectedIndex, allowHeavyAnimations) {
+                        if (selectedIndex < 0) {
+                            lastDockIndex = -1
+                        } else if (lastDockIndex < 0) {
+                            // Returning from a non-dock radial route: snap directly to target slot
+                            animatedIndex.snapTo(selectedIndex.toFloat())
+                            lastDockIndex = selectedIndex
+                        } else if (lastDockIndex != selectedIndex) {
+                            val spec = if (allowHeavyAnimations) {
+                                spring<Float>(
+                                    dampingRatio = 0.85f,
+                                    stiffness = 320f
+                                )
+                            } else {
+                                tween(durationMillis = 120)
+                            }
+                            lastDockIndex = selectedIndex
+                            animatedIndex.animateTo(selectedIndex.toFloat(), spec)
+                        }
+                    }
 
                     // Single shared gliding pill moving smoothly underneath icons & labels
                     if (selectedIndex >= 0) {
+                        val effectiveIndex = if (lastDockIndex < 0) selectedIndex.toFloat() else animatedIndex.value
                         Box(
                             modifier = Modifier
-                                .offset(x = animatedOffsetX)
+                                .offset(x = slotWidth * effectiveIndex)
                                 .width(slotWidth)
                                 .fillMaxHeight()
                                 .padding(horizontal = 2.dp)
