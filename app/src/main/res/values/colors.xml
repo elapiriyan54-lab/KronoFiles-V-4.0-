@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="krono_light_bg">#FFE8EEF3</color>
+    <color name="krono_dark_bg">#FF070B14</color>
+    <color name="krono_accent_light">#FF4A7C9B</color>
+    <color name="krono_accent_dark">#FF3B5BDB</color>
+</resources>

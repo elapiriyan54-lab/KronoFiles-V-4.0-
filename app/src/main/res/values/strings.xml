@@ -1,0 +1,163 @@
+<resources>
+    <string name="app_name">KronoFiles</string>
+    <string name="brand_title">KRONOFILES</string>
+    <string name="brand_version">V 4.0</string>
+    <string name="brand_owner">Qubits</string>
+
+    <!-- Routes -->
+    <string name="route_home">Home</string>
+    <string name="route_files">Files</string>
+    <string name="route_search">Search</string>
+    <string name="route_trash">Trash</string>
+    <string name="route_docstudio">DocStudio</string>
+    <string name="route_calendar">Calendar</string>
+    <string name="route_drive">Drive</string>
+    <string name="route_diagnostics">Diagnostics</string>
+    <string name="route_about">About</string>
+    <string name="cd_radial_menu">Open Quick Menu</string>
+    <string name="cd_close_radial">Close Quick Menu</string>
+    <string name="cd_more_options">File options</string>
+    <string name="cd_navigate_back">Go back</string>
+
+    <!-- Permissions -->
+    <string name="perm_title">Storage Access Required</string>
+    <string name="perm_body">KronoFiles stays 100% offline. Grant media or all-files access to index and manage your real device files. No sample or dummy data is loaded.</string>
+    <string name="perm_grant_media">Allow Media Access</string>
+    <string name="perm_grant_all_files">Grant Storage Access</string>
+    <string name="perm_scoped_badge">Scoped / Limited Mode</string>
+    <string name="perm_granted_badge">Full Access Active</string>
+    <string name="perm_retry">Retry Permission</string>
+    <string name="perm_open_settings">Open Settings</string>
+
+    <!-- Home -->
+    <string name="home_storage_pulse">Storage Pulse</string>
+    <string name="home_quick_actions">Quick Actions</string>
+    <string name="home_recent_files">Recent Files</string>
+    <string name="home_empty_recent">No indexed files yet. Grant storage access or tap Scan to read device files.</string>
+    <string name="home_scan_now">Index Now</string>
+    <string name="home_offline_status">Offline-First Local Mode</string>
+    <string name="home_stat_images">Images</string>
+    <string name="home_stat_docs">Documents</string>
+    <string name="home_stat_videos">Videos</string>
+    <string name="home_stat_trash">Trash</string>
+    <string name="action_select_all_files">Files</string>
+    <string name="action_pdf_render">PDF Render</string>
+    <string name="action_drive_queue">Drive Queue</string>
+
+    <!-- Files & Filters -->
+    <string name="filter_all">All</string>
+    <string name="filter_images">Images</string>
+    <string name="filter_documents">Documents</string>
+    <string name="filter_pdfs">PDFs</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_archives">Archives</string>
+    <string name="filter_folders">Folders</string>
+    <string name="filter_sd_otg">SD/OTG</string>
+    <string name="files_empty">No files found in this view.</string>
+    <string name="files_select_all">Select All</string>
+    <string name="files_clear">Clear</string>
+    <string name="files_selected_count">%1$d selected</string>
+    <string name="files_sort_name">Name</string>
+    <string name="files_sort_date">Date</string>
+    <string name="files_sort_size">Size</string>
+    <string name="files_sort_type">Type</string>
+    <string name="files_sort_relevance">Relevance</string>
+    <string name="files_view_list">List view</string>
+    <string name="files_view_grid">Grid view</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search files, folders, extensions…</string>
+    <string name="search_recent">Recent Searches</string>
+    <string name="search_clear_all">Clear All</string>
+    <string name="search_empty_prompt">Type a name or pick a filter to search indexed local files.</string>
+    <string name="search_no_results">No matching files found.</string>
+    <string name="search_today">Today</string>
+    <string name="search_this_week">This Week</string>
+    <string name="search_large">Over 10 MB</string>
+
+    <!-- Trash -->
+    <string name="trash_empty_title">Trash is empty</string>
+    <string name="trash_empty_body">Items you move to Trash appear here so you can restore or permanently remove them.</string>
+    <string name="trash_empty_button">Empty Trash</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_permanently">Delete Permanently</string>
+    <string name="trash_reclaimable">Reclaimable</string>
+    <string name="trash_retention_note">Local-only Room tracking. Files are never silently wiped.</string>
+    <string name="trash_confirm_empty">Permanently delete all %1$d items (%2$s)? This action cannot be undone.</string>
+    <string name="trash_confirm_delete">Permanently delete \"%1$s\" (%2$s)? This cannot be undone.</string>
+    <string name="trash_moved_snackbar">Moved to Trash</string>
+    <string name="trash_undo">Undo</string>
+    <string name="trash_restored">Restored to storage</string>
+    <string name="conflict_title">File Already Exists</string>
+    <string name="conflict_keep_both">Keep Both</string>
+    <string name="conflict_replace">Replace</string>
+    <string name="conflict_cancel">Cancel</string>
+
+    <!-- 3-dot Menu -->
+    <string name="menu_open">Open / Open with</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_rename">Rename</string>
+    <string name="menu_move">Move to…</string>
+    <string name="menu_copy">Copy to…</string>
+    <string name="menu_pdf_render">PDF Render</string>
+    <string name="menu_upload_drive">Upload to Drive</string>
+    <string name="menu_move_trash">Move to Trash</string>
+    <string name="menu_delete_perm">Delete Permanently</string>
+    <string name="menu_details">Details / Properties</string>
+
+    <!-- Common Actions -->
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_confirm">Confirm</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_copy">Copy</string>
+    <string name="btn_export">Export</string>
+    <string name="btn_pause">Pause All</string>
+    <string name="btn_resume">Resume</string>
+    <string name="btn_retry">Retry</string>
+    <string name="copied_snackbar">Copied to clipboard</string>
+
+    <!-- DocStudio -->
+    <string name="docstudio_queue">Source Queue</string>
+    <string name="docstudio_config">Export Config</string>
+    <string name="docstudio_composer">Text / Data Composer</string>
+    <string name="docstudio_history">Recent Exports</string>
+    <string name="docstudio_add_files">Add Files</string>
+    <string name="docstudio_start_export">Render &amp; Save</string>
+    <string name="docstudio_empty_queue">No source files queued. Select images in Files or tap Add Files.</string>
+    <string name="docstudio_empty_history">No exports recorded yet.</string>
+    <string name="docstudio_saved_to">Saved to Documents/KronoFiles/</string>
+
+    <!-- Calendar -->
+    <string name="calendar_today">Today</string>
+    <string name="calendar_month">Month</string>
+    <string name="calendar_week">Week</string>
+    <string name="calendar_empty_date">No indexed files on this date.</string>
+
+    <!-- Drive -->
+    <string name="drive_status_offline">Offline</string>
+    <string name="drive_status_signin">OAuth Required</string>
+    <string name="drive_wifi_only">Wi-Fi Only Transfers</string>
+    <string name="drive_queue_files">Queue Files</string>
+    <string name="drive_empty_queue">Upload queue is empty. Use “Upload to Drive” from any file menu to enqueue.</string>
+    <string name="drive_clear_completed">Clear Completed</string>
+    <string name="drive_policy_note">Local browsing and PDF rendering never block on Google Drive availability. Configure Google OAuth credentials to enable live cloud transfers.</string>
+
+    <!-- Diagnostics & About -->
+    <string name="diag_runtime_guard">Runtime Guard</string>
+    <string name="diag_db_health">Database &amp; Cache Health</string>
+    <string name="diag_log_viewer">Offline Log Tail</string>
+    <string name="diag_copy_logs">Copy Logs</string>
+    <string name="diag_export_report">Export Report</string>
+    <string name="diag_reindex">Re-Index Storage</string>
+    <string name="diag_clear_cache">Clear Thumb Cache</string>
+    <string name="diag_theme_label">Appearance</string>
+    <string name="diag_language_label">Language</string>
+    <string name="diag_heavy_anim">Smooth Animations</string>
+    <string name="about_identity">Identity &amp; Version</string>
+    <string name="about_capabilities">Capabilities</string>
+    <string name="about_privacy">Offline-First &amp; Guard</string>
+    <string name="about_contact">Contact Qubits</string>
+    <string name="about_credits">Diagnostics &amp; Credits</string>
+</resources>

@@ -1,0 +1,163 @@
+<resources>
+    <string name="app_name">KronoFiles</string>
+    <string name="brand_title">KRONOFILES</string>
+    <string name="brand_version">V 4.0</string>
+    <string name="brand_owner">Qubits</string>
+
+    <!-- Routes -->
+    <string name="route_home">முகப்பு</string>
+    <string name="route_files">கோப்புகள்</string>
+    <string name="route_search">தேடல்</string>
+    <string name="route_trash">குப்பை</string>
+    <string name="route_docstudio">ஆவணக் கூடம்</string>
+    <string name="route_calendar">நாட்காட்டி</string>
+    <string name="route_drive">டிரைவ்</string>
+    <string name="route_diagnostics">கண்டறிதல்</string>
+    <string name="route_about">எங்களைப் பற்றி</string>
+    <string name="cd_radial_menu">விரைவுப் பட்டி திற</string>
+    <string name="cd_close_radial">விரைவுப் பட்டி மூடு</string>
+    <string name="cd_more_options">கோப்பு விருப்பங்கள்</string>
+    <string name="cd_navigate_back">பின்செல்</string>
+
+    <!-- Permissions -->
+    <string name="perm_title">சேமிப்பக அனுமதி தேவை</string>
+    <string name="perm_body">KronoFiles 100% ஆஃப்லைனில் இயங்குகிறது. உங்கள் சாதன கோப்புகளைப் பார்க்க ஊடக அல்லது முழு சேமிப்பக அனுமதி வழங்கவும். மாதிரி தரவு எதுவும் ஏற்றப்படாது.</string>
+    <string name="perm_grant_media">ஊடக அனுமதி வழங்கவும்</string>
+    <string name="perm_grant_all_files">சேமிப்பக அனுமதி வழங்கவும்</string>
+    <string name="perm_scoped_badge">வரம்புக்குட்பட்ட பயன்முறை</string>
+    <string name="perm_granted_badge">முழு அனுமதி செயல்பாட்டில்</string>
+    <string name="perm_retry">மீண்டும் முயற்சி</string>
+    <string name="perm_open_settings">அமைப்புகளைத் திற</string>
+
+    <!-- Home -->
+    <string name="home_storage_pulse">சேமிப்பக சுருக்கம்</string>
+    <string name="home_quick_actions">விரைவுச் செயல்கள்</string>
+    <string name="home_recent_files">சமீபத்திய கோப்புகள்</string>
+    <string name="home_empty_recent">இன்னும் கோப்புகள் அட்டவணைப்படுத்தப்படவில்லை. அனுமதி வழங்கவும் அல்லது ஸ்கேன் செய்யவும்.</string>
+    <string name="home_scan_now">இப்போது ஸ்கேன் செய்</string>
+    <string name="home_offline_status">ஆஃப்லைன் உள்ளூர் பயன்முறை</string>
+    <string name="home_stat_images">படங்கள்</string>
+    <string name="home_stat_docs">ஆவணங்கள்</string>
+    <string name="home_stat_videos">காணொளிகள்</string>
+    <string name="home_stat_trash">குப்பை</string>
+    <string name="action_select_all_files">கோப்புகள்</string>
+    <string name="action_pdf_render">PDF உருவாக்கம்</string>
+    <string name="action_drive_queue">டிரைவ் வரிசை</string>
+
+    <!-- Files & Filters -->
+    <string name="filter_all">அனைத்தும்</string>
+    <string name="filter_images">படங்கள்</string>
+    <string name="filter_documents">ஆவணங்கள்</string>
+    <string name="filter_pdfs">PDF</string>
+    <string name="filter_videos">காணொளிகள்</string>
+    <string name="filter_audio">ஒலி</string>
+    <string name="filter_archives">காப்பகங்கள்</string>
+    <string name="filter_folders">கோப்புறைகள்</string>
+    <string name="filter_sd_otg">SD/OTG</string>
+    <string name="files_empty">இந்தப் பார்வையில் கோப்புகள் இல்லை.</string>
+    <string name="files_select_all">அனைத்தையும் தேர்ந்தெடு</string>
+    <string name="files_clear">நீக்கு</string>
+    <string name="files_selected_count">%1$d தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="files_sort_name">பெயர்</string>
+    <string name="files_sort_date">தேதி</string>
+    <string name="files_sort_size">அளவு</string>
+    <string name="files_sort_type">வகை</string>
+    <string name="files_sort_relevance">பொருத்தம்</string>
+    <string name="files_view_list">பட்டியல் பார்வை</string>
+    <string name="files_view_grid">கட்டப் பார்வை</string>
+
+    <!-- Search -->
+    <string name="search_hint">கோப்புகள், கோப்புறைகள், வகைகளைத் தேடு…</string>
+    <string name="search_recent">சமீபத்திய தேடல்கள்</string>
+    <string name="search_clear_all">அனைத்தையும் அழி</string>
+    <string name="search_empty_prompt">உள்ளூர் கோப்புகளைத் தேட பெயரை உள்ளிடவும் அல்லது வடிகட்டியைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="search_no_results">பொருந்தும் கோப்புகள் இல்லை.</string>
+    <string name="search_today">இன்று</string>
+    <string name="search_this_week">இந்த வாரம்</string>
+    <string name="search_large">10 MB-க்கு மேல்</string>
+
+    <!-- Trash -->
+    <string name="trash_empty_title">குப்பை காலியாக உள்ளது</string>
+    <string name="trash_empty_body">குப்பைக்கு நகர்த்தப்படும் கோப்புகள் இங்கே காணப்படும்.</string>
+    <string name="trash_empty_button">குப்பையை காலி செய்</string>
+    <string name="trash_restore">மீட்டெடு</string>
+    <string name="trash_delete_permanently">நிரந்தரமாக நீக்கு</string>
+    <string name="trash_reclaimable">மீட்டெடுக்கக்கூடியவை</string>
+    <string name="trash_retention_note">உள்ளூர் Room கண்காணிப்பு. கோப்புகள் தாமாக நீக்கப்படாது.</string>
+    <string name="trash_confirm_empty">%1$d கோப்புகளை (%2$s) நிரந்தரமாக நீக்கவா? இதை மீட்க முடியாது.</string>
+    <string name="trash_confirm_delete">\"%1$s\" (%2$s) நிரந்தரமாக நீக்கவா? இதை மீட்க முடியாது.</string>
+    <string name="trash_moved_snackbar">குப்பைக்கு நகர்த்தப்பட்டது</string>
+    <string name="trash_undo">மீளமை</string>
+    <string name="trash_restored">சேமிப்பகத்திற்கு மீட்டெடுக்கப்பட்டது</string>
+    <string name="conflict_title">கோப்பு ஏற்கனவே உள்ளது</string>
+    <string name="conflict_keep_both">இரண்டையும் வை</string>
+    <string name="conflict_replace">மாற்று</string>
+    <string name="conflict_cancel">ரத்து</string>
+
+    <!-- 3-dot Menu -->
+    <string name="menu_open">திற / திறக்கும் செயலி</string>
+    <string name="menu_share">பகிர்</string>
+    <string name="menu_rename">பெயர் மாற்று</string>
+    <string name="menu_move">நகர்த்து…</string>
+    <string name="menu_copy">நகலெடு…</string>
+    <string name="menu_pdf_render">PDF உருவாக்கம்</string>
+    <string name="menu_upload_drive">டிரைவில் பதிவேற்று</string>
+    <string name="menu_move_trash">குப்பைக்கு நகர்த்து</string>
+    <string name="menu_delete_perm">நிரந்தரமாக நீக்கு</string>
+    <string name="menu_details">விவரங்கள் / பண்புகள்</string>
+
+    <!-- Common Actions -->
+    <string name="btn_cancel">ரத்து</string>
+    <string name="btn_confirm">உறுதி செய்</string>
+    <string name="btn_close">மூடு</string>
+    <string name="btn_save">சேமி</string>
+    <string name="btn_copy">நகலெடு</string>
+    <string name="btn_export">ஏற்றுமதி</string>
+    <string name="btn_pause">இடைநிறுத்து</string>
+    <string name="btn_resume">தொடர்</string>
+    <string name="btn_retry">மீண்டும் முயற்சி</string>
+    <string name="copied_snackbar">நகலெடுக்கப்பட்டது</string>
+
+    <!-- DocStudio -->
+    <string name="docstudio_queue">மூல வரிசை</string>
+    <string name="docstudio_config">ஏற்றுமதி அமைப்பு</string>
+    <string name="docstudio_composer">உரை / தரவு உருவாக்கி</string>
+    <string name="docstudio_history">சமீபத்திய ஏற்றுமதிகள்</string>
+    <string name="docstudio_add_files">கோப்புகளைச் சேர்</string>
+    <string name="docstudio_start_export">உருவாக்கி சேமி</string>
+    <string name="docstudio_empty_queue">மூல கோப்புகள் இல்லை. கோப்புகளில் இருந்து படங்களைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="docstudio_empty_history">ஏற்றுமதி பதிவுகள் இல்லை.</string>
+    <string name="docstudio_saved_to">Documents/KronoFiles/ இல் சேமிக்கப்பட்டது</string>
+
+    <!-- Calendar -->
+    <string name="calendar_today">இன்று</string>
+    <string name="calendar_month">மாதம்</string>
+    <string name="calendar_week">வாரம்</string>
+    <string name="calendar_empty_date">இந்தத் தேதியில் கோப்புகள் இல்லை.</string>
+
+    <!-- Drive -->
+    <string name="drive_status_offline">ஆஃப்லைன்</string>
+    <string name="drive_status_signin">OAuth தேவை</string>
+    <string name="drive_wifi_only">Wi-Fi மட்டும் பதிவேற்றம்</string>
+    <string name="drive_queue_files">கோப்புகளைச் சேர்</string>
+    <string name="drive_empty_queue">பதிவேற்ற வரிசை காலியாக உள்ளது.</string>
+    <string name="drive_clear_completed">முடிந்தவற்றை நீக்கு</string>
+    <string name="drive_policy_note">உள்ளூர் உலாவல் மற்றும் PDF உருவாக்கம் Google Drive-ஐச் சார்ந்ததல்ல.</string>
+
+    <!-- Diagnostics & About -->
+    <string name="diag_runtime_guard">இயக்க நேரக் காவலன்</string>
+    <string name="diag_db_health">தரவுத்தளம் &amp; கேச் நலம்</string>
+    <string name="diag_log_viewer">ஆஃப்லைன் பதிவுகள்</string>
+    <string name="diag_copy_logs">பதிவுகளை நகலெடு</string>
+    <string name="diag_export_report">அறிக்கை ஏற்றுமதி</string>
+    <string name="diag_reindex">மீண்டும் ஸ்கேன் செய்</string>
+    <string name="diag_clear_cache">கேச் அழி</string>
+    <string name="diag_theme_label">தோற்றம்</string>
+    <string name="diag_language_label">மொழி</string>
+    <string name="diag_heavy_anim">மென்மையான அசைவுகள்</string>
+    <string name="about_identity">அடையாளம் &amp; பதிப்பு</string>
+    <string name="about_capabilities">திறன்கள்</string>
+    <string name="about_privacy">ஆஃப்லைன் பாதுகாப்பு</string>
+    <string name="about_contact">Qubits தொடர்பு</string>
+    <string name="about_credits">கண்டறிதல் &amp; நன்றி</string>
+</resources>

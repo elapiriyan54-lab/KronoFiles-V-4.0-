@@ -1,0 +1,6 @@
+{
+  "name": "KronoFiles",
+  "description": "KronoFiles V 4.0 by Qubits — Offline-first, zero-blur Android file manager, batch PDF studio, calendar browser, and Drive queue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
