@@ -33,19 +33,25 @@ jobs:
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: 'basic'
 
       - name: Run unit tests
         timeout-minutes: 15
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          java -version
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest --stacktrace
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: unit-test-reports
+          if-no-files-found: ignore
           path: |
-            app/build/reports/tests/
-            app/build/test-results/
+            app/build/reports/tests
+            app/build/test-results
 
   package-and-verify:
     needs: unit-tests
@@ -74,6 +80,8 @@ jobs:
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: 'basic'
 
       - name: Generate ephemeral debug keystore for CI signing
         run: |
@@ -91,7 +99,10 @@ jobs:
 
       - name: Assemble Debug APK
         timeout-minutes: 15
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: |
+          java -version
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug --stacktrace
 
       - name: Verify packaged debug APK
         run: |
@@ -133,6 +144,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: kronofiles-v4-debug-apk
+          if-no-files-found: ignore
           path: |
             app/build/outputs/apk/debug/*.apk
-            app/build/outputs/logs/
+            app/build/outputs/logs
