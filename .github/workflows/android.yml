@@ -12,10 +12,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -32,7 +32,7 @@ jobs:
           fi
 
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run unit tests
         timeout-minutes: 15
@@ -40,7 +40,7 @@ jobs:
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: unit-test-reports
           path: |
@@ -53,10 +53,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -73,15 +73,64 @@ jobs:
           fi
 
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Generate ephemeral debug keystore for CI signing
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Assemble Debug APK
         timeout-minutes: 15
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Verify packaged debug APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: Missing expected APK at $APK"
+            exit 1
+          fi
+          SIZE=$(wc -c < "$APK")
+          echo "APK size: ${SIZE} bytes"
+          if [ "$SIZE" -lt 1048576 ]; then
+            echo "ERROR: APK is unexpectedly small (${SIZE} bytes < 1048576 bytes)"
+            exit 1
+          fi
+          sha256sum "$APK"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APKSIGNER="$SDK_ROOT/build-tools/37.0.0/apksigner"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)
+          fi
+          if [ -x "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK"
+          else
+            echo "WARNING: apksigner not found under $SDK_ROOT/build-tools"
+          fi
+          AAPT2="$SDK_ROOT/build-tools/37.0.0/aapt2"
+          if [ ! -x "$AAPT2" ]; then
+            AAPT2=$(find "$SDK_ROOT/build-tools" -name aapt2 -type f 2>/dev/null | sort -V | tail -n 1)
+          fi
+          if [ -x "$AAPT2" ]; then
+            BADGING=$("$AAPT2" dump badging "$APK")
+            printf '%s\n' "$BADGING" | head -n 5
+            printf '%s\n' "$BADGING" | grep -q "name='com.aistudio.kronofiles.qbtvfn'"
+            printf '%s\n' "$BADGING" | grep -q "versionName='4.0'"
+          fi
+
       - name: Upload build artifacts and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kronofiles-v4-debug-apk
           path: |
