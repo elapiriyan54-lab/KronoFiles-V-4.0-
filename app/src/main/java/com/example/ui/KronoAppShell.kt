@@ -44,6 +44,8 @@ import com.example.ui.components.AudioPlayerSheet
 import com.example.ui.components.DeleteConfirmDialog
 import com.example.ui.components.FileDetailsDialog
 import com.example.ui.components.FolderPickerDialog
+import com.example.ui.components.InAppImageViewer
+import com.example.ui.components.InAppPdfViewer
 import com.example.ui.components.KronoPrismDock
 import com.example.ui.components.KronoRadialOverlay
 import com.example.ui.components.MediaPlayerDialog
@@ -106,12 +108,15 @@ fun KronoAppShell(
     val deleteConfirmFile by viewModel.deleteConfirmFile.collectAsStateWithLifecycle()
     val restoreConflict by viewModel.restoreConflict.collectAsStateWithLifecycle()
     val mediaPlayerState by viewModel.mediaPlayerState.collectAsStateWithLifecycle()
+    val imageViewerState by viewModel.imageViewerState.collectAsStateWithLifecycle()
+    val pdfViewerState by viewModel.pdfViewerState.collectAsStateWithLifecycle()
     val audioPlayerOpen by viewModel.audioPlayerOpen.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
     val audioPlaylists by viewModel.audioPlaylists.collectAsStateWithLifecycle()
     val selectedPlaylistId by viewModel.selectedPlaylistId.collectAsStateWithLifecycle()
     val audioQueueTracks by viewModel.audioQueueTracks.collectAsStateWithLifecycle()
     val availableAudioFiles by viewModel.availableAudioFiles.collectAsStateWithLifecycle()
+    val hasFullscreenOverlay = radialOpen || audioPlayerOpen || imageViewerState != null || pdfViewerState != null
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -152,7 +157,7 @@ fun KronoAppShell(
     }
 
     // Back handling for secondary / non-Home routes
-    if (!radialOpen && !audioPlayerOpen && currentRoute != KronoRoute.Home) {
+    if (!hasFullscreenOverlay && currentRoute != KronoRoute.Home) {
         BackHandler {
             if (selectedFileIds.isNotEmpty() || selectedTrashIds.isNotEmpty()) {
                 viewModel.clearSelections()
@@ -236,7 +241,7 @@ fun KronoAppShell(
                             onNavigate = viewModel::navigateTo,
                             onOpenCategory = viewModel::openFilesCategory,
                             onCancelPdf = viewModel::cancelPdfRender,
-                            onOpenFile = viewModel::openItem,
+                            onOpenFile = { viewModel.openItem(it, recentFiles) },
                             onShareFile = viewModel::shareItem,
                             onRenameFile = viewModel::requestRename,
                             onMoveFile = { viewModel.requestMoveOrCopy(listOf(it), isMove = true) },
@@ -287,7 +292,7 @@ fun KronoAppShell(
                                 viewModel.moveSelectedToTrash(filesList.filter { it.id in selectedFileIds })
                             },
                             onCancelPdf = viewModel::cancelPdfRender,
-                            onOpenFile = viewModel::openItem,
+                            onOpenFile = { viewModel.openItem(it, filesList) },
                             onShareFile = viewModel::shareItem,
                             onRenameFile = viewModel::requestRename,
                             onMoveFile = { viewModel.requestMoveOrCopy(listOf(it), isMove = true) },
@@ -342,7 +347,7 @@ fun KronoAppShell(
                             onBatchTrash = {
                                 viewModel.moveSelectedToTrash(searchResults.filter { it.id in selectedFileIds })
                             },
-                            onOpenFile = viewModel::openItem,
+                            onOpenFile = { viewModel.openItem(it, searchResults) },
                             onShareFile = viewModel::shareItem,
                             onRenameFile = viewModel::requestRename,
                             onMoveFile = { viewModel.requestMoveOrCopy(listOf(it), isMove = true) },
@@ -416,7 +421,7 @@ fun KronoAppShell(
                             onBatchTrash = {
                                 viewModel.moveSelectedToTrash(calDayFiles.filter { it.id in selectedFileIds })
                             },
-                            onOpenFile = viewModel::openItem,
+                            onOpenFile = { viewModel.openItem(it, calDayFiles) },
                             onShareFile = viewModel::shareItem,
                             onRenameFile = viewModel::requestRename,
                             onMoveFile = { viewModel.requestMoveOrCopy(listOf(it), isMove = true) },
@@ -461,12 +466,13 @@ fun KronoAppShell(
                             onCopyContact = viewModel::copyText,
                             onShareContact = {
                                 val card = buildString {
-                                    appendLine("KronoFiles V 4.0 — Qubits")
-                                    appendLine("Mariyaseelan Ezhappiriyan")
-                                    appendLine("Barathipuram, Kilinochchi, Sri Lanka")
-                                    appendLine("Web: https://qubit.gt.tc")
+                                    appendLine("KronoFiles V 4.0")
+                                    appendLine("Qubits (Software & Hardware Solutions)")
+                                    appendLine("Founder / Developer: Mariyaseelan Ezhappiriyan")
+                                    appendLine("Address: Barathipuram, Kilinochchi, Northern Province, Sri Lanka")
+                                    appendLine("Website: https://qubit.gt.tc")
                                     appendLine("Email: qubit.lanka.it@gmail.com")
-                                    appendLine("Phone: +94 70 454 6496 / 0788711637")
+                                    appendLine("Phone: 0788711637")
                                 }
                                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -485,7 +491,7 @@ fun KronoAppShell(
                 // 2. Static PRISM Bottom Dock (slides down ONLY when Radial or Audio sheet opens)
                 KronoPrismDock(
                     currentRoute = currentRoute,
-                    visible = !radialOpen && !audioPlayerOpen,
+                    visible = !hasFullscreenOverlay,
                     allowHeavyAnimations = prefs.allowHeavyAnimations,
                     onNavigate = viewModel::navigateTo,
                     onOpenRadial = { viewModel.setRadialOpen(true) },
@@ -538,14 +544,37 @@ fun KronoAppShell(
                     )
                 }
 
-                // Snackbar positioned cleanly above static dock (or sheet controls when audio player is open)
+                // 5. Built-in In-App Image Viewer (never launches external chooser by default)
+                imageViewerState?.let { viewer ->
+                    InAppImageViewer(
+                        state = viewer,
+                        onDismiss = viewModel::dismissImageViewer,
+                        onShare = viewModel::shareItem,
+                        onTrash = viewModel::moveItemToTrash,
+                        onDetails = viewModel::requestDetails,
+                        onOpenExternal = viewModel::openExternalExplicit
+                    )
+                }
+
+                // 6. Built-in Native PdfRenderer Viewer (never launches external chooser by default)
+                pdfViewerState?.let { viewer ->
+                    InAppPdfViewer(
+                        item = viewer.item,
+                        onDismiss = viewModel::dismissPdfViewer,
+                        onShare = viewModel::shareItem,
+                        onTrash = viewModel::moveItemToTrash,
+                        onOpenExternal = viewModel::openExternalExplicit
+                    )
+                }
+
+                // Snackbar positioned cleanly above static dock (or sheet controls when an overlay is open)
                 SnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
                         .padding(
-                            bottom = if (audioPlayerOpen) 20.dp else 96.dp,
+                            bottom = if (audioPlayerOpen || imageViewerState != null || pdfViewerState != null) 76.dp else 96.dp,
                             start = 16.dp,
                             end = 16.dp
                         )

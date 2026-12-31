@@ -17,11 +17,13 @@ import com.example.model.ConflictState
 import com.example.model.ExecutionMode
 import com.example.model.ExportFormat
 import com.example.model.FileCategory
+import com.example.model.ImageViewerState
 import com.example.model.KronoRoute
 import com.example.model.MediaPlayerState
 import com.example.model.PdfPageSize
 import com.example.model.PdfProgressState
 import com.example.model.PdfQuality
+import com.example.model.PdfViewerState
 import com.example.model.PermissionStatus
 import com.example.model.SearchQuickFilter
 import com.example.model.SortMode
@@ -189,6 +191,12 @@ class KronoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _mediaPlayerState = MutableStateFlow<MediaPlayerState?>(null)
     val mediaPlayerState: StateFlow<MediaPlayerState?> = _mediaPlayerState.asStateFlow()
+
+    private val _imageViewerState = MutableStateFlow<ImageViewerState?>(null)
+    val imageViewerState: StateFlow<ImageViewerState?> = _imageViewerState.asStateFlow()
+
+    private val _pdfViewerState = MutableStateFlow<PdfViewerState?>(null)
+    val pdfViewerState: StateFlow<PdfViewerState?> = _pdfViewerState.asStateFlow()
 
     // Offline Audio Player state (real Room playlists/queue — zero seed data)
     private val _audioPlayerOpen = MutableStateFlow(false)
@@ -494,11 +502,13 @@ class KronoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // File actions
-    fun openItem(item: FileIndexEntity) {
-        when (item.category) {
-            "Audio" -> openAudioFile(item)
-            "Videos" -> {
+    // File actions (Images & PDFs ALWAYS open inside KronoFiles built-in viewers by default)
+    fun openItem(item: FileIndexEntity, contextList: List<FileIndexEntity> = emptyList()) {
+        val isImage = isImageFile(item)
+        val isPdf = isPdfFile(item)
+        when {
+            item.category == "Audio" -> openAudioFile(item)
+            item.category == "Videos" -> {
                 _mediaPlayerState.value = MediaPlayerState(
                     fileId = item.id,
                     title = item.displayName,
@@ -508,15 +518,54 @@ class KronoViewModel(application: Application) : AndroidViewModel(application) {
                     isVideo = true
                 )
             }
-            else -> {
-                val ok = FileOperations.openExternal(getApplication(), item.path, item.uriString, item.mimeType)
-                if (!ok) emitSnackbar("No external app found to open this file")
+            isImage -> {
+                val imageSiblings = contextList.filter { isImageFile(it) }.ifEmpty { listOf(item) }
+                val idx = imageSiblings.indexOfFirst { it.path == item.path }.coerceAtLeast(0)
+                _radialOpen.value = false
+                _imageViewerState.value = ImageViewerState(
+                    items = imageSiblings,
+                    currentIndex = idx
+                )
             }
+            isPdf -> {
+                _radialOpen.value = false
+                _pdfViewerState.value = PdfViewerState(item = item)
+            }
+            else -> openExternalExplicit(item)
         }
+    }
+
+    fun openExternalExplicit(item: FileIndexEntity) {
+        val ok = FileOperations.openExternal(getApplication(), item.path, item.uriString, item.mimeType)
+        if (!ok) emitSnackbar("No external app found to open this file")
     }
 
     fun dismissMediaPlayer() {
         _mediaPlayerState.value = null
+    }
+
+    fun dismissImageViewer() {
+        _imageViewerState.value = null
+    }
+
+    fun dismissPdfViewer() {
+        _pdfViewerState.value = null
+    }
+
+    private fun isImageFile(item: FileIndexEntity): Boolean {
+        val ext = item.extension.lowercase()
+        val mime = item.mimeType.lowercase()
+        return item.category == "Images" ||
+            mime.startsWith("image/") ||
+            ext in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif")
+    }
+
+    private fun isPdfFile(item: FileIndexEntity): Boolean {
+        val ext = item.extension.lowercase()
+        val mime = item.mimeType.lowercase()
+        return item.category == "PDFs" ||
+            mime == "application/pdf" ||
+            ext == "pdf"
     }
 
     // Offline Audio Player controls
@@ -807,6 +856,18 @@ class KronoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repo.moveToTrash(item)
                 .onSuccess { entry ->
+                    if (_pdfViewerState.value?.item?.path == item.path) {
+                        _pdfViewerState.value = null
+                    }
+                    _imageViewerState.value?.let { current ->
+                        val remaining = current.items.filterNot { it.path == item.path }
+                        _imageViewerState.value = if (remaining.isEmpty()) null else {
+                            current.copy(
+                                items = remaining,
+                                currentIndex = current.currentIndex.coerceIn(0, remaining.lastIndex)
+                            )
+                        }
+                    }
                     _snackbarEvents.tryEmit(
                         SnackbarEvent(
                             message = "Moved to Trash",

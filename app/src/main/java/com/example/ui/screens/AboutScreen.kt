@@ -98,13 +98,18 @@ fun AboutScreen(
                                 color = tokens.textPrimary
                             )
                             Text(
-                                text = "Qubits — Software & Hardware Solutions",
+                                text = "Qubits (Software & Hardware Solutions)",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = tokens.accent
                             )
                             Text(
-                                text = "Mariyaseelan Ezhappiriyan\nBarathipuram, Kilinochchi, Sri Lanka",
+                                text = "Founder / Developer: Mariyaseelan Ezhappiriyan",
                                 style = MaterialTheme.typography.bodyMedium,
+                                color = tokens.textPrimary
+                            )
+                            Text(
+                                text = "Barathipuram, Kilinochchi, Northern Province, Sri Lanka",
+                                style = MaterialTheme.typography.bodySmall,
                                 color = tokens.textMuted
                             )
                         }
@@ -181,7 +186,7 @@ fun AboutScreen(
                 }
             }
 
-            // 4. Contact Card (one-tap Copy actions)
+            // 4. Company & Contact Card (one-tap Copy actions with Snackbar feedback)
             item(key = "about_contact", contentType = "card") {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -189,7 +194,7 @@ fun AboutScreen(
                     color = tokens.surface,
                     border = BorderStroke(1.dp, tokens.border)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -212,11 +217,42 @@ fun AboutScreen(
                                 )
                             }
                         }
-                        ContactCopyRow("Website", "https://qubit.gt.tc", onCopyContact)
-                        ContactCopyRow("Email", "qubit.lanka.it@gmail.com", onCopyContact)
-                        ContactCopyRow("Phone 1", "+94 70 454 6496", onCopyContact)
-                        ContactCopyRow("Phone 2", "0788711637", onCopyContact)
-                        ContactCopyRow("Location", "Barathipuram, Kilinochchi", onCopyContact)
+                        ContactCopyRow(
+                            label = "Company",
+                            value = "Qubits (Software & Hardware Solutions)",
+                            testTag = "about_copy_company",
+                            onCopy = onCopyContact
+                        )
+                        ContactCopyRow(
+                            label = "Founder / Developer",
+                            value = "Mariyaseelan Ezhappiriyan",
+                            testTag = "about_copy_founder",
+                            onCopy = onCopyContact
+                        )
+                        ContactCopyRow(
+                            label = "Address",
+                            value = "Barathipuram, Kilinochchi, Northern Province, Sri Lanka",
+                            testTag = "about_copy_address",
+                            onCopy = onCopyContact
+                        )
+                        ContactCopyRow(
+                            label = "Website",
+                            value = "https://qubit.gt.tc",
+                            testTag = "about_copy_website",
+                            onCopy = onCopyContact
+                        )
+                        ContactCopyRow(
+                            label = "Email",
+                            value = "qubit.lanka.it@gmail.com",
+                            testTag = "about_copy_email",
+                            onCopy = onCopyContact
+                        )
+                        ContactCopyRow(
+                            label = "Phone",
+                            value = "0788711637",
+                            testTag = "about_copy_phone",
+                            onCopy = onCopyContact
+                        )
                     }
                 }
             }
@@ -236,7 +272,7 @@ fun AboutScreen(
                             color = tokens.textPrimary
                         )
                         Text(
-                            text = "Version V 4.0 • Room + DataStore + Compose Material 3 • Inter, Noto Sans Tamil, JetBrains Mono (bundled locally).",
+                            text = "KronoFiles V 4.0 • Room + DataStore + Compose Material 3 • Inter, Noto Sans Tamil, JetBrains Mono (bundled locally).",
                             style = KronoMonoNumericStyle.copy(color = tokens.textMuted)
                         )
                         Button(
@@ -266,13 +302,15 @@ fun AboutScreen(
 private fun ContactCopyRow(
     label: String,
     value: String,
+    testTag: String,
     onCopy: (String, String) -> Unit
 ) {
     val tokens = kronoTokens
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCopy(label, value) },
+            .clickable { onCopy(label, value) }
+            .testTag(testTag),
         shape = RoundedCornerShape(12.dp),
         color = tokens.slot,
         border = BorderStroke(1.dp, tokens.border)
@@ -280,15 +318,30 @@ private fun ContactCopyRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = tokens.textMuted)
-                Text(value, style = KronoMonoNumericStyle.copy(color = tokens.textPrimary))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = label.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.textMuted
+                )
+                Text(
+                    text = value,
+                    style = KronoMonoNumericStyle.copy(color = tokens.textPrimary)
+                )
             }
-            IconButton(onClick = { onCopy(label, value) }) {
-                Icon(Icons.Rounded.ContentCopy, "Copy $label", tint = tokens.accent, modifier = Modifier.size(18.dp))
+            IconButton(
+                onClick = { onCopy(label, value) },
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ContentCopy,
+                    contentDescription = "Copy $label",
+                    tint = tokens.accent,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.db.FileIndexEntity
 import com.example.model.ExecutionMode
 import com.example.model.KronoRoute
 import com.example.model.RadialSlot
@@ -12,6 +13,8 @@ import com.example.process.FileOperations
 import com.example.process.RuntimeGuard
 import com.example.process.ThumbnailLoader
 import com.example.ui.KronoViewModel
+import com.example.ui.components.computeAngleDeltaDegrees
+import com.example.ui.components.computeVinylScrubDeltaFraction
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -151,5 +154,64 @@ class KronoFilesV4Test {
         val missing = File(app.cacheDir, "does_not_exist_${System.nanoTime()}.tmp")
         val res = FileOperations.deleteWithRecovery(app, missing.absolutePath, "")
         assertTrue(res is FileOperations.DeleteResult.Success)
+    }
+
+    @Test
+    fun `vinyl scrub angle wrap-around and seek delta sign are accurate`() {
+        assertEquals(20f, computeAngleDeltaDegrees(170f, -170f), 0.001f)
+        assertEquals(-20f, computeAngleDeltaDegrees(-170f, 170f), 0.001f)
+
+        val fwd = computeVinylScrubDeltaFraction(90f, 120_000L)
+        val bwd = computeVinylScrubDeltaFraction(-90f, 120_000L)
+        assertTrue("Clockwise scrub must seek forward", fwd > 0f)
+        assertTrue("Counter-clockwise scrub must seek backward", bwd < 0f)
+        assertEquals(0f, computeVinylScrubDeltaFraction(90f, 0L), 0.0001f)
+    }
+
+    @Test
+    fun `openItem routes images and PDFs to in-app viewers instead of external chooser`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val vm = ViewModelProvider(
+            viewModelStore,
+            ViewModelProvider.AndroidViewModelFactory.getInstance(app)
+        )[KronoViewModel::class.java]
+
+        val img1 = FileIndexEntity(
+            id = 1L,
+            path = "/storage/emulated/0/DCIM/a.jpg",
+            uriString = "",
+            displayName = "a.jpg",
+            extension = "jpg",
+            mimeType = "image/jpeg",
+            category = "Images",
+            sizeBytes = 1024L,
+            modifiedEpochMs = 1L,
+            parentFolder = "DCIM"
+        )
+        val img2 = img1.copy(id = 2L, path = "/storage/emulated/0/DCIM/b.webp", displayName = "b.webp", extension = "webp", mimeType = "image/webp")
+        val pdf = FileIndexEntity(
+            id = 3L,
+            path = "/storage/emulated/0/Documents/spec.pdf",
+            uriString = "",
+            displayName = "spec.pdf",
+            extension = "pdf",
+            mimeType = "application/pdf",
+            category = "PDFs",
+            sizeBytes = 2048L,
+            modifiedEpochMs = 2L,
+            parentFolder = "Documents"
+        )
+
+        vm.openItem(img2, listOf(img1, pdf, img2))
+        val imgState = vm.imageViewerState.value
+        assertEquals(2, imgState?.items?.size)
+        assertEquals(1, imgState?.currentIndex)
+        vm.dismissImageViewer()
+        assertEquals(null, vm.imageViewerState.value)
+
+        vm.openItem(pdf, listOf(img1, pdf, img2))
+        assertEquals("spec.pdf", vm.pdfViewerState.value?.item?.displayName)
+        vm.dismissPdfViewer()
+        assertEquals(null, vm.pdfViewerState.value)
     }
 }

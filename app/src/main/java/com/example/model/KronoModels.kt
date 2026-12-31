@@ -176,6 +176,15 @@ data class MediaPlayerState(
     val currentIndex: Int = 0
 )
 
+data class ImageViewerState(
+    val items: List<com.example.data.db.FileIndexEntity> = emptyList(),
+    val currentIndex: Int = 0
+)
+
+data class PdfViewerState(
+    val item: com.example.data.db.FileIndexEntity
+)
+
 data class StorageRoot(
     val label: String,
     val path: String,

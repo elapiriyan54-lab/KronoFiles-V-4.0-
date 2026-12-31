@@ -6,7 +6,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +100,8 @@ import com.example.process.AudioRepeatMode
 import com.example.process.FileOperations
 import com.example.ui.theme.KronoMonoNumericStyle
 import com.example.ui.theme.kronoTokens
+import kotlin.math.abs
+import kotlin.math.atan2
 
 @Composable
 fun AudioPlayerSheet(
@@ -149,14 +154,15 @@ fun AudioPlayerSheet(
     }
 
     var isSeeking by remember { mutableStateOf(false) }
+    var isScrubbingDisc by remember { mutableStateOf(false) }
     var seekFraction by remember { mutableFloatStateOf(0f) }
     var activeTab by remember { mutableIntStateOf(0) } // 0 = Queue, 1 = Playlists
     var showAddTrackDialog by remember { mutableStateOf(false) }
     var showNewPlaylistDialog by remember { mutableStateOf(false) }
     var newPlaylistName by remember { mutableStateOf("") }
 
-    // Vinyl disc rotation gated strictly by playback, lifecycle, seek drag, and animation toggle
-    val shouldSpin = state.isPlaying && isLifecycleStarted && allowHeavyAnimations && !isSeeking
+    // Vinyl disc rotation gated strictly by playback, lifecycle, seek/scrub drag, and animation toggle
+    val shouldSpin = state.isPlaying && isLifecycleStarted && allowHeavyAnimations && !isSeeking && !isScrubbingDisc
     var discAngle by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(shouldSpin) {
         if (!shouldSpin) return@LaunchedEffect
@@ -173,8 +179,8 @@ fun AudioPlayerSheet(
     }
 
     val safeDuration = state.durationMs.coerceAtLeast(1L)
-    val displayPositionMs = if (isSeeking) (seekFraction * safeDuration).toLong() else state.positionMs
-    val currentSliderValue = if (isSeeking) seekFraction else (state.positionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
+    val displayPositionMs = if (isSeeking || isScrubbingDisc) (seekFraction * safeDuration).toLong() else state.positionMs
+    val currentSliderValue = if (isSeeking || isScrubbingDisc) seekFraction else (state.positionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
     val activePlaylistName = if (selectedPlaylistId == 0L) "Active Queue" else {
         playlists.find { it.id == selectedPlaylistId }?.name ?: "Playlist"
     }
@@ -270,11 +276,32 @@ fun AudioPlayerSheet(
                             VinylDiscArtwork(
                                 angleDegrees = discAngle,
                                 isPlaying = shouldSpin,
+                                isScrubbing = isScrubbingDisc,
+                                scrubEnabled = state.isPrepared && state.durationMs > 0L,
+                                progressFraction = currentSliderValue,
                                 accentColor = tokens.accent,
                                 discColor = tokens.ctaBg,
                                 grooveColor = tokens.border,
                                 centerColor = tokens.heroSurface,
-                                modifier = Modifier.size(164.dp)
+                                onScrubStart = {
+                                    seekFraction = (state.positionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
+                                    isScrubbingDisc = true
+                                    isSeeking = true
+                                },
+                                onScrubDeltaDegrees = { deltaDeg ->
+                                    discAngle = (discAngle + deltaDeg + 360f) % 360f
+                                    val deltaFrac = computeVinylScrubDeltaFraction(deltaDeg, state.durationMs)
+                                    seekFraction = (seekFraction + deltaFrac).coerceIn(0f, 1f)
+                                },
+                                onScrubEnd = {
+                                    val targetMs = (seekFraction * safeDuration).toLong()
+                                    isScrubbingDisc = false
+                                    isSeeking = false
+                                    onSeek(targetMs)
+                                },
+                                modifier = Modifier
+                                    .size(176.dp)
+                                    .testTag("audio_vinyl_disc")
                             )
 
                             Spacer(modifier = Modifier.height(14.dp))
@@ -323,10 +350,23 @@ fun AudioPlayerSheet(
                                     textColor = tokens.textPrimary
                                 )
                                 MetaMonoChip(
-                                    text = if (shouldSpin) "PLAYING" else if (state.isPlaying) "STATIC" else "PAUSED",
-                                    bg = if (state.isPlaying) tokens.accent else tokens.slot,
-                                    border = if (state.isPlaying) tokens.accent else tokens.heroBorder,
-                                    textColor = if (state.isPlaying) tokens.onAccent else tokens.textMuted
+                                    text = when {
+                                        isScrubbingDisc -> "SCRUB"
+                                        shouldSpin -> "PLAYING"
+                                        state.isPlaying -> "STATIC"
+                                        else -> "PAUSED"
+                                    },
+                                    bg = if (state.isPlaying || isScrubbingDisc) tokens.accent else tokens.slot,
+                                    border = if (state.isPlaying || isScrubbingDisc) tokens.accent else tokens.heroBorder,
+                                    textColor = if (state.isPlaying || isScrubbingDisc) tokens.onAccent else tokens.textMuted
+                                )
+                            }
+                            if (state.isPrepared && state.durationMs > 0L) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = if (isScrubbingDisc) "Release to seek" else "Spin disc to seek",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isScrubbingDisc) tokens.accent else tokens.heroTextMuted
                                 )
                             }
 
@@ -896,19 +936,90 @@ fun AudioPlayerSheet(
 private fun VinylDiscArtwork(
     angleDegrees: Float,
     isPlaying: Boolean,
+    isScrubbing: Boolean,
+    scrubEnabled: Boolean,
+    progressFraction: Float,
     accentColor: Color,
     discColor: Color,
     grooveColor: Color,
     centerColor: Color,
+    onScrubStart: () -> Unit,
+    onScrubDeltaDegrees: (Float) -> Unit,
+    onScrubEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val latestOnScrubStart by rememberUpdatedState(onScrubStart)
+    val latestOnScrubDelta by rememberUpdatedState(onScrubDeltaDegrees)
+    val latestOnScrubEnd by rememberUpdatedState(onScrubEnd)
+
     Box(
-        modifier = modifier,
+        modifier = modifier.pointerInput(scrubEnabled) {
+            if (!scrubEnabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                var prevAngle = Math.toDegrees(
+                    atan2((down.position.y - cy).toDouble(), (down.position.x - cx).toDouble())
+                ).toFloat()
+                var scrubbing = false
+
+                drag(down.id) { change ->
+                    val dx = change.position.x - cx
+                    val dy = change.position.y - cy
+                    // Avoid unstable atan2 angle jumps right at the spindle center
+                    if (dx * dx + dy * dy < 144f) return@drag
+                    val nextAngle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+                    val delta = computeAngleDeltaDegrees(prevAngle, nextAngle)
+                    prevAngle = nextAngle
+                    if (!scrubbing && abs(delta) >= 0.8f) {
+                        scrubbing = true
+                        latestOnScrubStart()
+                    }
+                    if (scrubbing) {
+                        change.consume()
+                        latestOnScrubDelta(delta)
+                    }
+                }
+                if (scrubbing) {
+                    latestOnScrubEnd()
+                }
+            }
+        },
         contentAlignment = Alignment.Center
     ) {
+        // Static outer progress track ring (opaque) so seek progress updates live during scrub
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeW = 6f
+            val inset = strokeW / 2f
+            val ringSize = androidx.compose.ui.geometry.Size(size.width - strokeW, size.height - strokeW)
+            drawArc(
+                color = grooveColor,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = ringSize,
+                style = Stroke(width = strokeW, cap = StrokeCap.Round)
+            )
+            if (progressFraction > 0f) {
+                drawArc(
+                    color = accentColor,
+                    startAngle = -90f,
+                    sweepAngle = 360f * progressFraction.coerceIn(0f, 1f),
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = ringSize,
+                    style = Stroke(width = if (isScrubbing) strokeW + 2f else strokeW, cap = StrokeCap.Round)
+                )
+            }
+        }
+
+        // Rotating inner vinyl disc
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(10.dp)
                 .graphicsLayer { rotationZ = angleDegrees }
         ) {
             val radius = size.minDimension / 2f
@@ -916,7 +1027,12 @@ private fun VinylDiscArtwork(
 
             // Outer vinyl body (opaque solid)
             drawCircle(color = discColor, radius = radius, center = center)
-            drawCircle(color = grooveColor, radius = radius - 2f, center = center, style = Stroke(width = 2.5f))
+            drawCircle(
+                color = if (isScrubbing) accentColor else grooveColor,
+                radius = radius - 2f,
+                center = center,
+                style = Stroke(width = if (isScrubbing) 3.5f else 2.5f)
+            )
 
             // Concentric solid vinyl grooves (zero blur / zero shaders)
             val grooves = listOf(0.84f, 0.72f, 0.60f, 0.48f)
@@ -929,15 +1045,15 @@ private fun VinylDiscArtwork(
                 )
             }
 
-            // Directional marker arc so rotation is crisp and obvious
+            // Directional marker arc so rotation and manual scrub are crisp and obvious
             drawArc(
-                color = if (isPlaying) accentColor else grooveColor,
+                color = if (isPlaying || isScrubbing) accentColor else grooveColor,
                 startAngle = -35f,
                 sweepAngle = 70f,
                 useCenter = false,
                 topLeft = Offset(center.x - radius * 0.72f, center.y - radius * 0.72f),
                 size = androidx.compose.ui.geometry.Size(radius * 1.44f, radius * 1.44f),
-                style = Stroke(width = 4.5f, cap = StrokeCap.Round)
+                style = Stroke(width = 5f, cap = StrokeCap.Round)
             )
 
             // Center label & spindle
@@ -945,6 +1061,20 @@ private fun VinylDiscArtwork(
             drawCircle(color = centerColor, radius = radius * 0.09f, center = center)
         }
     }
+}
+
+internal fun computeAngleDeltaDegrees(prevAngleDeg: Float, nextAngleDeg: Float): Float {
+    var delta = nextAngleDeg - prevAngleDeg
+    while (delta > 180f) delta -= 360f
+    while (delta < -180f) delta += 360f
+    return delta
+}
+
+internal fun computeVinylScrubDeltaFraction(deltaDegrees: Float, durationMs: Long): Float {
+    if (durationMs <= 0L) return 0f
+    val msPerRevolution = minOf(30_000f, durationMs.toFloat().coerceAtLeast(10_000f))
+    val deltaMs = (deltaDegrees / 360f) * msPerRevolution
+    return deltaMs / durationMs.toFloat()
 }
 
 @Composable
